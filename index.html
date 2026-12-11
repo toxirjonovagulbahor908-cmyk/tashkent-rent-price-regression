@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toshkent ijara narxi</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1c1f24;--mut:#667085;--ac:#2563eb;--bd:#e2e5ea}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--tx:#eceef1;--mut:#9aa3b2;--ac:#6b9bff;--bd:#2c313a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+nav button{padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;cursor:pointer}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+form{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--mut)}
+input,select{padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:1rem;width:100%}
+#go{margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:1rem;cursor:pointer}
+#out{margin-top:14px;padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-size:1.1rem;display:none}
+#out b{font-size:1.6rem}
+small{color:var(--mut)}
+.row{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:3px 0}
+.row span:first-child{width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--ac)}.neg{background:#e5484d}
+.bx{flex:1;display:flex;align-items:center}
+.metrics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.metrics span{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:4px 9px;font-size:.8rem;color:var(--mut)}
+.metrics b{color:var(--tx)}
+#thr{display:none;margin-top:12px}
+@media(max-width:480px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Toshkent ijara narxi</h1>
+<nav id="tabs"></nav>
+<div class="metrics" id="mt"></div>
+<form id="f"></form>
+<label id="thr">Chegara (threshold): <b id="tv">0.50</b><input type="range" id="t" min="0.05" max="0.95" step="0.05" value="0.5"></label>
+<button id="go" type="button">Hisoblash</button>
+<div id="out"></div>
+</main>
+<script>
+const TITLES = {rent:"Toshkent ijara"};
+let M = null, cur = "rent";
+
+function build(){
+  const s = M[cur], f = document.getElementById("f");
+  f.innerHTML = "";
+  s.numeric.forEach((n,i)=>{
+    f.insertAdjacentHTML("beforeend",
+      `<label>${n.name}<input type="number" step="any" data-n="${i}" value="${n.default}" min="${n.min}" max="${n.max}"></label>`);
+  });
+  s.categorical.forEach((c,i)=>{
+    const opts = c.levels.map(l=>`<option ${l===c.default?"selected":""}>${l}</option>`).join("");
+    f.insertAdjacentHTML("beforeend", `<label>${c.name}<select data-c="${i}">${opts}</select></label>`);
+  });
+  document.getElementById("out").style.display = "none";
+  document.getElementById("mt").innerHTML = Object.entries(s.metrics||{}).map(([k,v])=>
+    `<span>${k}: <b>${v>1000?Math.round(v).toLocaleString("en-US"):v.toFixed(3)}</b></span>`).join("");
+  document.getElementById("thr").style.display = s.kind==="clf" ? "block" : "none";
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.k===cur));
+}
+
+function predict(){
+  const s = M[cur];
+  let z = s.intercept; const parts = [];
+  document.querySelectorAll("[data-n]").forEach(el=>{
+    const n = s.numeric[el.dataset.n];
+    const val = Math.min(n.max, Math.max(n.min, parseFloat(el.value) || n.default));
+    el.value = val;
+    const c = n.coef * ((val - n.mean) / n.scale);
+    z += c; parts.push([n.name, c]);
+  });
+  document.querySelectorAll("[data-c]").forEach(el=>{
+    const c0 = s.categorical[el.dataset.c];
+    const c = c0.coef[el.value] || 0;
+    z += c; parts.push([`${c0.name}=${el.value}`, c]);
+  });
+  parts.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+  const top = parts.slice(0,6), mx = Math.max(...top.map(x=>Math.abs(x[1])), 1e-9);
+  const bars = top.map(([n,c])=>`<div class="row"><span title="${n}">${n}</span><span class="bx"><i class="bar ${c<0?"neg":""}" style="width:${Math.max(3,Math.abs(c)/mx*100)}%"></i></span><span>${c>0?"+":""}${c.toFixed(2)}</span></div>`).join("");
+  const why = `<hr style="border:0;border-top:1px solid var(--bd);margin:12px 0"><small>Eng katta ta'sir qilgan belgilar (${s.kind==="clf"?"log-odds":s.log?"log-narx":"qiymat"}; ko'k oshiradi, qizil kamaytiradi):</small>${bars}`;
+  const out = document.getElementById("out");
+  if (s.kind === "clf"){
+    const p = 1 / (1 + Math.exp(-z)), t = parseFloat(document.getElementById("t").value);
+    out.innerHTML = `Kasallik ehtimoli: <b>${(p*100).toFixed(1)}%</b><br><small>Chegara ${t.toFixed(2)} bo'yicha: ${p>=t?"Presence (bor)":"Absence (yo'q)"} · bu o'quv modeli, tibbiy tashxis emas.</small>${why}`;
+  } else {
+    const v = s.log ? Math.expm1(z) : z;
+    const mae = (s.metrics||{}).MAE, f = x=>"$"+Math.round(Math.max(0,x)).toLocaleString("en-US");
+    out.innerHTML = `Taxminiy narx: <b>${f(v)}</b>${mae?`<br><small>Odatiy xato ±${f(mae)} (test MAE) → taxminan ${f(v-mae)} – ${f(v+mae)}</small>`:""}${why}`;
+  }
+  out.style.display = "block";
+}
+
+const get = u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({}));
+Promise.all([get("rent.json")]).then(([b])=>{
+  const m = Object.assign({}, b);
+  if(!Object.keys(m).length) throw 0;
+  M = m;
+  const t = document.getElementById("tabs");
+  Object.keys(M).forEach(k=>{
+    const b = document.createElement("button");
+    b.textContent = TITLES[k] || k; b.dataset.k = k;
+    b.onclick = ()=>{cur = k; build();};
+    t.appendChild(b);
+  });
+  cur = Object.keys(M)[0];
+  build();
+  document.getElementById("go").onclick = predict;
+  document.getElementById("t").oninput = e=>{document.getElementById("tv").textContent = parseFloat(e.target.value).toFixed(2); if(document.getElementById("out").style.display==="block") predict();};
+}).catch(()=>{
+  document.getElementById("f").innerHTML = "rent.json topilmadi. U index.html bilan bir papkada bo'lishi kerak.";
+});
+</script>
+</body>
+</html>

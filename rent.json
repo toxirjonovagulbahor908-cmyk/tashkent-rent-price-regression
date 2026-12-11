@@ -1,0 +1,174 @@
+{
+ "rent": {
+  "kind": "reg",
+  "log": true,
+  "metrics": {
+   "MAE ($)": 31.0,
+   "R2": 0.962
+  },
+  "intercept": -147.89632640676203,
+  "numeric": [
+   {
+    "name": "year (yil)",
+    "mean": 0.0,
+    "scale": 1.0,
+    "coef": 0.07547555617379312,
+    "min": 2020,
+    "max": 2026,
+    "default": 2026
+   },
+   {
+    "name": "month (oy)",
+    "mean": 0.0,
+    "scale": 1.0,
+    "coef": -0.00021398770126061784,
+    "min": 1,
+    "max": 12,
+    "default": 11
+   },
+   {
+    "name": "rooms (xonalar)",
+    "mean": 0.0,
+    "scale": 1.0,
+    "coef": 0.41522675557944033,
+    "min": 1,
+    "max": 4,
+    "default": 2
+   },
+   {
+    "name": "area_m2 (maydon)",
+    "mean": 0.0,
+    "scale": 1.0,
+    "coef": 0.0026649843841576788,
+    "min": 18,
+    "max": 123,
+    "default": 60
+   },
+   {
+    "name": "floor (qavat)",
+    "mean": 0.0,
+    "scale": 1.0,
+    "coef": 0.00020261832442830728,
+    "min": 1,
+    "max": 20,
+    "default": 3
+   },
+   {
+    "name": "floor_total (binoda qavat)",
+    "mean": 0.0,
+    "scale": 1.0,
+    "coef": -0.00013426429208532523,
+    "min": 5,
+    "max": 20,
+    "default": 9
+   },
+   {
+    "name": "utility_usd (kommunal)",
+    "mean": 0.0,
+    "scale": 1.0,
+    "coef": -1.2231606738807859e-05,
+    "min": 20,
+    "max": 80,
+    "default": 30
+   }
+  ],
+  "categorical": [
+   {
+    "name": "district",
+    "levels": [
+     "Almazar",
+     "Bektemir",
+     "Chilonzor",
+     "Mirobod",
+     "Mirzo Ulugbek",
+     "Olmazor",
+     "Sergeli",
+     "Shaykhantakhur",
+     "Uchtepa",
+     "Yakkasaray",
+     "Yashnobod",
+     "Yunusobod"
+    ],
+    "default": "Chilonzor",
+    "coef": {
+     "Almazar": 0.0,
+     "Bektemir": -0.16354668844398407,
+     "Chilonzor": 0.10291119917433228,
+     "Mirobod": 0.23402777137683314,
+     "Mirzo Ulugbek": 0.1971610168948625,
+     "Olmazor": -0.012833699833724859,
+     "Sergeli": -0.10371164124879319,
+     "Shaykhantakhur": 0.14584052688870552,
+     "Uchtepa": -0.07900988525187368,
+     "Yakkasaray": 0.2834980290028853,
+     "Yashnobod": -0.04858570367948246,
+     "Yunusobod": 0.35766540867023094
+    }
+   },
+   {
+    "name": "condition",
+    "levels": [
+     "Average",
+     "Euro",
+     "No repair"
+    ],
+    "default": "Average",
+    "coef": {
+     "Average": 0.0,
+     "Euro": 0.0006953546469824971,
+     "No repair": 0.002877134010185764
+    }
+   },
+   {
+    "name": "furniture",
+    "levels": [
+     "Full",
+     "Partial",
+     "unknown"
+    ],
+    "default": "Partial",
+    "coef": {
+     "Full": 0.0,
+     "Partial": -0.0029528709434549377,
+     "unknown": -0.0014138125700733065
+    }
+   },
+   {
+    "name": "internet",
+    "levels": [
+     "No",
+     "Yes"
+    ],
+    "default": "Yes",
+    "coef": {
+     "No": 0.0,
+     "Yes": -9.794770769571372e-05
+    }
+   },
+   {
+    "name": "parking",
+    "levels": [
+     "No",
+     "Yes"
+    ],
+    "default": "No",
+    "coef": {
+     "No": 0.0,
+     "Yes": -0.0012350831044186173
+    }
+   },
+   {
+    "name": "elevator",
+    "levels": [
+     "No",
+     "Yes"
+    ],
+    "default": "Yes",
+    "coef": {
+     "No": 0.0,
+     "Yes": 0.004637111182504069
+    }
+   }
+  ]
+ }
+}
